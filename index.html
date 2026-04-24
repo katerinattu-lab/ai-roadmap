@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Дорожная карта студента — AI Talent Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: #F5F4F0;
+  color: #111111;
+  min-height: 100vh;
+  padding: 48px 20px 100px;
+}
+.container { max-width: 900px; margin: 0 auto; }
+
+.page-header { margin-bottom: 52px; }
+.header-eyebrow {
+  font-size: 11px; font-weight: 500; letter-spacing: .18em;
+  text-transform: uppercase; color: #999999; margin-bottom: 14px;
+}
+.page-header h1 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(24px, 4vw, 38px);
+  font-weight: 700; line-height: 1.15;
+  color: #111111; margin-bottom: 10px; letter-spacing: -0.5px;
+}
+.page-header h1 span { color: #E8893A; }
+.page-header p { font-size: 15px; color: #777777; line-height: 1.6; }
+.badge-row { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+.badge {
+  font-size: 11px; font-weight: 500; padding: 4px 12px;
+  border-radius: 20px; border: 1px solid #E0DEDB;
+  background: #FFFFFF; color: #888888;
+}
+
+.section-divider {
+  display: flex; align-items: center; gap: 16px;
+  margin: 52px 0 24px;
+}
+.section-divider-line { flex: 1; height: 1px; background: #E8E6DF; }
+.section-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 17px; font-weight: 600; color: #111111;
+  white-space: nowrap; letter-spacing: -0.3px;
+}
+
+/* TIMELINE */
+.timeline { position: relative; }
+.tl-line {
+  position: absolute; left: 22px; top: 8px; bottom: 8px;
+  width: 1px; background: #E8E6DF;
+}
+.semester-wrap { position: relative; padding-left: 64px; margin-bottom: 12px; }
+.dot {
+  position: absolute; left: 11px; top: 15px;
+  width: 24px; height: 24px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+  border: 2px solid #F5F4F0; z-index: 1;
+}
+.sem-1 .dot { background: #6c63d4; color: #fff; }
+.sem-2 .dot { background: #1a9e75; color: #fff; }
+.sem-3 .dot { background: #c07c14; color: #fff; }
+.sem-4 .dot { background: #c23b3b; color: #fff; }
+
+.semester-card {
+  background: #FFFFFF; border: 1px solid #E0DEDB;
+  border-radius: 14px; overflow: hidden; transition: border-color .2s;
+}
+.semester-card:hover { border-color: #D0CEC7; }
+
+.card-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 15px 18px; cursor: pointer; user-select: none;
+}
+.card-header.open { border-bottom: 1px solid #1a1a1a; }
+
+.sem-label {
+  font-size: 10px; font-weight: 700; padding: 3px 10px;
+  border-radius: 20px; white-space: nowrap;
+  letter-spacing: .05em; text-transform: uppercase;
+}
+.sem-1 .sem-label { background: rgba(108,99,212,.15); color: #9d97e8; border: 1px solid rgba(108,99,212,.2); }
+.sem-2 .sem-label { background: rgba(26,158,117,.15); color: #3ecf99; border: 1px solid rgba(26,158,117,.2); }
+.sem-3 .sem-label { background: rgba(192,124,20,.15); color: #e8a84a; border: 1px solid rgba(192,124,20,.2); }
+.sem-4 .sem-label { background: rgba(194,59,59,.15); color: #e87070; border: 1px solid rgba(194,59,59,.2); }
+
+.chevron { font-size: 11px; color: #BBBBBB; transition: transform .2s; margin-left: auto; }
+.chevron.open { transform: rotate(180deg); }
+
+.card-body { display: none; padding: 16px 18px 20px; }
+.card-body.open { display: block; }
+
+.modules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px; margin-bottom: 14px;
+}
+.module {
+  border: 1px solid #E8E6DF; border-radius: 10px; padding: 11px 13px;
+  background: #FAFAF8; transition: background .15s, border-color .15s;
+}
+.module:hover { background: #F0EFE9; border-color: #D8D5CE; }
+.module.accent { border-left: 2px solid; background: #FAFAF8; cursor: pointer; }
+.sem-1 .module.accent { border-left-color: #6c63d4; }
+.sem-2 .module.accent { border-left-color: #1a9e75; }
+.sem-3 .module.accent { border-left-color: #c07c14; }
+.sem-4 .module.accent { border-left-color: #c23b3b; }
+
+.mod-icon { font-size: 15px; margin-bottom: 5px; }
+.mod-name { font-size: 12px; font-weight: 600; color: #333333; line-height: 1.35; margin-bottom: 3px; }
+.mod-desc { font-size: 11px; color: #888888; line-height: 1.5; }
+
+.skills-row { margin-top: 4px; }
+.skills-label { font-size: 10px; font-weight: 600; color: #BBBBBB; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+.skills-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.skill-tag { font-size: 11px; padding: 3px 10px; border-radius: 20px; border: 1px solid #E0DEDB; color: #999999; background: #FAFAF8; }
+
+/* TRACKS */
+.tracks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.track-card {
+  background: #FFFFFF; border: 1px solid #E0DEDB; border-radius: 12px;
+  padding: 18px; cursor: pointer; transition: border-color .15s, background .15s;
+}
+.track-card:hover { border-color: #C8C5BE; background: #F0EFE9; }
+.track-badge {
+  font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px;
+  display: inline-block; margin-bottom: 10px; text-transform: uppercase; letter-spacing: .04em;
+}
+.t-ml .track-badge { background: rgba(108,99,212,.15); color: #9d97e8; border: 1px solid rgba(108,99,212,.2); }
+.t-de .track-badge { background: rgba(26,158,117,.15); color: #3ecf99; border: 1px solid rgba(26,158,117,.2); }
+.t-da .track-badge { background: rgba(192,124,20,.15); color: #e8a84a; border: 1px solid rgba(192,124,20,.2); }
+.t-pm .track-badge { background: rgba(194,59,59,.15); color: #e87070; border: 1px solid rgba(194,59,59,.2); }
+.track-card h3 { font-size: 13px; font-weight: 600; color: #333333; margin-bottom: 6px; line-height: 1.35; }
+.track-card p { font-size: 11px; color: #888888; line-height: 1.5; }
+.track-hint { font-size: 10px; color: #CCCCCC; margin-top: 10px; }
+
+/* COURSES */
+.courses-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 640px) { .courses-cols { grid-template-columns: 1fr; } }
+
+.courses-col-label {
+  font-family: 'Unbounded', sans-serif; font-size: 10px; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase; padding-bottom: 10px;
+  border-bottom: 1px solid; margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.col-fall-label { color: #E8893A; border-color: rgba(232,137,58,.2); }
+.col-spring-label { color: #5BB8D4; border-color: rgba(91,184,212,.2); }
+.count-badge { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.col-fall-label .count-badge { background: rgba(232,137,58,.12); color: #E8893A; }
+.col-spring-label .count-badge { background: rgba(91,184,212,.12); color: #5BB8D4; }
+
+.ci { border: 1px solid #E8E6DF; border-radius: 8px; margin-bottom: 5px; background: #F5F4F0; overflow: hidden; transition: border-color .2s; }
+.ci:hover { border-color: #D8D5CE; }
+.ci.open-i { border-color: #E0DEDB; }
+.ci-btn { width: 100%; background: none; border: none; cursor: pointer; padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; }
+.ci-name { font-size: 12px; font-weight: 500; color: #555555; line-height: 1.45; flex: 1; }
+.ci-name .must-badge { display: inline-block; font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: #E8893A; color: #111; margin-right: 6px; vertical-align: middle; letter-spacing: .05em; }
+.ci-arrow { flex-shrink: 0; width: 16px; height: 16px; border-radius: 50%; background: #ECEAE3; display: flex; align-items: center; justify-content: center; transition: transform .22s, background .2s; }
+.ci-arrow svg { width: 8px; height: 8px; stroke: #444; transition: stroke .2s; }
+.ci.open-i .ci-arrow { transform: rotate(180deg); }
+.col-fall-col .ci.open-i .ci-arrow { background: rgba(232,137,58,.15); }
+.col-fall-col .ci.open-i .ci-arrow svg { stroke: #E8893A; }
+.col-spring-col .ci.open-i .ci-arrow { background: rgba(91,184,212,.15); }
+.col-spring-col .ci.open-i .ci-arrow svg { stroke: #5BB8D4; }
+.ci-body { max-height: 0; overflow: hidden; transition: max-height .3s cubic-bezier(.4,0,.2,1); }
+.ci.open-i .ci-body { max-height: 200px; }
+.ci-desc { padding: 10px 13px 13px; font-size: 12px; line-height: 1.65; color: #888888; border-top: 1px solid #1a1a1a; }
+.col-fall-col .ci.open-i .ci-desc { border-color: rgba(232,137,58,.1); }
+.col-spring-col .ci.open-i .ci-desc { border-color: rgba(91,184,212,.1); }
+
+/* CLUSTERS */
+.clusters-intro { font-size: 13px; color: #888888; line-height: 1.65; margin-bottom: 20px; padding: 14px 18px; background: #F5F4F0; border: 1px solid #E0DEDB; border-radius: 10px; }
+.clusters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.cluster-card { background: #FFFFFF; border: 1px solid #E0DEDB; border-radius: 12px; padding: 18px; transition: border-color .15s; }
+.cluster-card:hover { border-color: #D0CEC7; }
+.cluster-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.cluster-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; background: #ECEAE3; }
+.cluster-title { font-size: 13px; font-weight: 600; color: #333333; line-height: 1.35; }
+.cluster-subtitle { font-size: 11px; color: #AAAAAA; margin-top: 2px; }
+.cluster-courses { display: flex; flex-wrap: wrap; gap: 5px; }
+.cluster-course { font-size: 11px; padding: 3px 9px; border-radius: 20px; border: 1px solid #E0DEDB; color: #777777; background: #FAFAF8; }
+.cluster-note { font-size: 11px; color: #AAAAAA; margin-top: 10px; padding-top: 10px; border-top: 1px solid #1a1a1a; line-height: 1.5; }
+
+/* MODAL */
+.overlay { display: none; position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 24px; }
+.overlay.open { display: flex; }
+.modal { background: #FFFFFF; border-radius: 16px; border: 1px solid #E0DEDB; max-width: 520px; width: 100%; max-height: 82vh; overflow-y: auto; padding: 28px; position: relative; box-shadow: 0 24px 80px rgba(0,0,0,0.15); }
+.modal-close { position: absolute; right: 18px; top: 18px; background: #E8E6DF; border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 14px; cursor: pointer; color: #888888; display: flex; align-items: center; justify-content: center; transition: background .15s; }
+.modal-close:hover { background: #E0DEDB; }
+.modal h2 { font-size: 17px; font-weight: 600; color: #111111; margin-bottom: 8px; padding-right: 32px; }
+.modal-desc { font-size: 13px; color: #777777; line-height: 1.65; margin-bottom: 12px; }
+.modal-sec { font-size: 10px; font-weight: 600; color: #AAAAAA; text-transform: uppercase; letter-spacing: .05em; margin: 14px 0 7px; }
+.modal-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.modal-tag { font-size: 12px; padding: 4px 11px; border-radius: 20px; background: #ECEAE3; border: 1px solid #D8D5CE; color: #888888; }
+.role-chip { font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 20px; display: inline-block; }
+.t-ml .role-chip { background: rgba(108,99,212,.15); color: #9d97e8; }
+.t-de .role-chip { background: rgba(26,158,117,.15); color: #3ecf99; }
+.t-da .role-chip { background: rgba(192,124,20,.15); color: #e8a84a; }
+.t-pm .role-chip { background: rgba(194,59,59,.15); color: #e87070; }
+
+@media (max-width: 520px) {
+  .semester-wrap { padding-left: 50px; }
+  .modules-grid { grid-template-columns: 1fr 1fr; }
+  .tracks-grid { grid-template-columns: 1fr 1fr; }
+  .clusters-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="page-header">
+    <div class="header-eyebrow">AI Talent Hub · Образовательная программа</div>
+    <h1>Дорожная карта <span>студента</span></h1>
+    <p>Магистратура в области искусственного интеллекта</p>
+    <div class="badge-row">
+      <span class="badge">4 семестра</span>
+      <span class="badge">70+ профильных курсов</span>
+      <span class="badge">AI · DS · ML · DA</span>
+      <span class="badge">Реальная практика каждый семестр</span>
+    </div>
+  </div>
+
+  <div class="section-divider">
+    <div class="section-title">Структура обучения</div>
+    <div class="section-divider-line"></div>
+  </div>
+
+  <div class="timeline">
+    <div class="tl-line"></div>
+
+    <div class="semester-wrap sem-1">
+      <div class="dot">1</div>
+      <div class="semester-card">
+        <div class="card-header open" onclick="toggle(this)">
+          <span class="sem-label">Семестр 1</span>
+          <span class="chevron open">▼</span>
+        </div>
+        <div class="card-body open">
+          <div class="modules-grid">
+            <div class="module accent" onclick="openModal('hackathon')">
+              <div class="mod-icon">⚡</div>
+              <div class="mod-name">Хакатон «AI Product Hack»</div>
+              <div class="mod-desc">10 дней · MVP для реальной задачи</div>
+            </div>
+            <div class="module">
+              <div class="mod-icon">📚</div>
+              <div class="mod-name">Профильные курсы</div>
+              <div class="mod-desc">2–4 курса · 12 зачётных единиц</div>
+            </div>
+            <div class="module">
+              <div class="mod-icon">🌍</div>
+              <div class="mod-name">Английский язык</div>
+              <div class="mod-desc">Прокачаете свой уровень по проф. направлению</div>
+            </div>
+            <div class="module">
+              <div class="mod-icon">🤝</div>
+              <div class="mod-name">Мягкие навыки</div>
+              <div class="mod-desc">Микромодули SoftSkills на выбор</div>
+            </div>
+            <div class="module">
+              <div class="mod-icon">🏢</div>
+              <div class="mod-name">Проектная практика</div>
+              <div class="mod-desc">Индустриальный, стартап, научный или образовательный проект</div>
+            </div>
+          </div>
+          <div class="skills-row">
+            <div class="skills-label">Ключевые навыки</div>
+            <div class="skills-tags">
+              <span class="skill-tag">Командная работа</span>
+              <span class="skill-tag">MVP-мышление</span>
+              <span class="skill-tag">Специализация</span>
+              <span class="skill-tag">Нетворкинг</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="semester-wrap sem-2">
+      <div class="dot">2</div>
+      <div class="semester-card">
+        <div class="card-header" onclick="toggle(this)">
+          <span class="sem-label">Семестр 2</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="card-body">
+          <div class="modules-grid">
+            <div class="module">
+              <div class="mod-icon">📚</div>
+              <div class="mod-name">Профильные курсы</div>
+              <div class="mod-desc">2–4 курса · 12 зачётных единиц</div>
+            </div>
+            <div class="module">
+              <div class="mod-icon">🌍</div>
+              <div class="mod-name">Английский язык</div>
+              <div class="mod-desc">Прокачаете свой уровень по проф. направлению</div>
+            </div>
+            <div class="module">
+              <div class="mod-icon">🤝</div>
+              <div class="mod-name">Мягкие навыки</div>
+              <div class="mod-desc">Микромодули SoftSkills на выбор</div>
+            </div>
+            <div class="module">
+              <div class="mod-icon">🏢</div>
+              <div class="mod-name">Проектная практика</div>
+              <div class="mod-desc">Индустриальный, стартап, научный или образовательный проект</div>
+            </div>
+          </div>
+          <div class="skills-row">
+            <div class="skills-label">Ключевые навыки</div>
+            <div class="skills-tags">
+              <span class="skill-tag">Профессиональный английский</span>
+              <span class="skill-tag">Проектное мышление</span>
+              <span class="skill-tag">Специализация</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="semester-wrap sem-3">
+      <div class="dot">3</div>
+      <div class="semester-card">
+        <div class="card-header" onclick="toggle(this)">
+          <span class="sem-label">Семестр 3</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="card-body">
+          <div class="modules-grid">
+            <div class="module">
+              <div class="mod-icon">📚</div>
+              <div class="mod-name">Профильные курсы</div>
+              <div class="mod-desc">2–4 курса · 12 зачётных единиц</div>
+            </div>
+            <div class="module">
+              <div class="mod-icon">🤝</div>
+              <div class="mod-name">Мягкие навыки</div>
+              <div class="mod-desc">Микромодули SoftSkills на выбор</div>
+            </div>
+            <div class="module">
+              <div class="mod-icon">🌐</div>
+              <div class="mod-name">Мировоззренческий модуль</div>
+              <div class="mod-desc">Философия технологий · Этика AI</div>
+            </div>
+            <div class="module">
+              <div class="mod-icon">🏢</div>
+              <div class="mod-name">Проектная практика</div>
+              <div class="mod-desc">Индустриальный, стартап, научный или образовательный проект</div>
+            </div>
+            <div class="module accent" onclick="openModal('pedagogy')">
+              <div class="mod-icon">🎓</div>
+              <div class="mod-name">Педагогическая практика</div>
+              <div class="mod-desc">Прокачаете свой уровень по проф. направлению</div>
+            </div>
+          </div>
+          <div class="skills-row">
+            <div class="skills-label">Ключевые навыки</div>
+            <div class="skills-tags">
+              <span class="skill-tag">Менторство</span>
+              <span class="skill-tag">Специализация</span>
+              <span class="skill-tag">Исследования</span>
+              <span class="skill-tag">Передача знаний</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="semester-wrap sem-4">
+      <div class="dot">4</div>
+      <div class="semester-card">
+        <div class="card-header" onclick="toggle(this)">
+          <span class="sem-label">Семестр 4</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="card-body">
+          <div class="modules-grid">
+            <div class="module">
+              <div class="mod-icon">📚</div>
+              <div class="mod-name">1–2 профильных курса</div>
+              <div class="mod-desc">6 зачётных единиц</div>
+            </div>
+            <div class="module accent">
+              <div class="mod-icon">🏆</div>
+              <div class="mod-name">Работа над ВКР</div>
+              <div class="mod-desc">Исследование · Разработка · Защита</div>
+            </div>
+          </div>
+          <div class="skills-row">
+            <div class="skills-label">Результат</div>
+            <div class="skills-tags">
+              <span class="skill-tag">Диплом магистра</span>
+              <span class="skill-tag">Портфолио проектов</span>
+              <span class="skill-tag">Профессиональные связи</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider">
+    <div class="section-title">Треки и роли</div>
+    <div class="section-divider-line"></div>
+  </div>
+  <div class="tracks-grid">
+    <div class="track-card t-ml" onclick="openModal('ml')">
+      <div class="track-badge">ML-инженер</div>
+      <h3>Инженер машинного обучения</h3>
+      <p>ML / DL / NLP / CV · MLOps · LLM-системы · AI-агенты</p>
+      <div class="track-hint">Нажмите, чтобы увидеть курсы →</div>
+    </div>
+    <div class="track-card t-de" onclick="openModal('de')">
+      <div class="track-badge">Data Engineer</div>
+      <h3>Инженер данных</h3>
+      <p>Data Engineering · DevOps · Микросервисы · Рекомендательные системы</p>
+      <div class="track-hint">Нажмите, чтобы увидеть курсы →</div>
+    </div>
+    <div class="track-card t-da" onclick="openModal('da')">
+      <div class="track-badge">Data Analyst</div>
+      <h3>Аналитик данных</h3>
+      <p>Статистика · A/B-тесты · Временные ряды · Бизнес-анализ</p>
+      <div class="track-hint">Нажмите, чтобы увидеть курсы →</div>
+    </div>
+    <div class="track-card t-pm" onclick="openModal('pm')">
+      <div class="track-badge">AI Product</div>
+      <h3>Продуктовый разработчик в сфере ИИ</h3>
+      <p>Продакт-менеджмент · LLM-системы · Юнит-экономика</p>
+      <div class="track-hint">Нажмите, чтобы увидеть курсы →</div>
+    </div>
+  </div>
+
+  <div class="section-divider">
+    <div class="section-title">Профильные курсы</div>
+    <div class="section-divider-line"></div>
+  </div>
+  <div class="courses-cols">
+    <div class="col-fall-col">
+      <div class="courses-col-label col-fall-label">
+        🍂 Осенний семестр
+        <span class="count-badge" id="cnt-fall"></span>
+      </div>
+      <div id="list-fall"></div>
+    </div>
+    <div class="col-spring-col">
+      <div class="courses-col-label col-spring-label">
+        🌿 Весенний семестр
+        <span class="count-badge" id="cnt-spring"></span>
+      </div>
+      <div id="list-spring"></div>
+    </div>
+  </div>
+
+  <div class="section-divider">
+    <div class="section-title">Популярные траектории</div>
+    <div class="section-divider-line"></div>
+  </div>
+  <div class="clusters-intro">
+    Студенты редко выбирают курсы хаотично — курсы чаще складываются в устойчивые кластеры.
+    Посмотри, какие наборы курсов популярны.
+  </div>
+  <div class="clusters-grid">
+    <div class="cluster-card">
+      <div class="cluster-header">
+        <div class="cluster-icon">🧮</div>
+        <div><div class="cluster-title">Ядро ML</div><div class="cluster-subtitle">База</div></div>
+      </div>
+      <div class="cluster-courses">
+        <span class="cluster-course">Математика для ML</span>
+        <span class="cluster-course">Основы Deep Learning</span>
+        <span class="cluster-course">Математическая статистика</span>
+        <span class="cluster-course">Основы МО</span>
+      </div>
+      <div class="cluster-note">Фундамент, можно взять комплексом в 1–2 семестре.</div>
+    </div>
+    <div class="cluster-card">
+      <div class="cluster-header">
+        <div class="cluster-icon">🤖</div>
+        <div><div class="cluster-title">Прикладной AI и процессы</div><div class="cluster-subtitle">Актуальные технологии рынка</div></div>
+      </div>
+      <div class="cluster-courses">
+        <span class="cluster-course">LLM (языковые модели)</span>
+        <span class="cluster-course">Генерация изображений (CV)</span>
+        <span class="cluster-course">ML System Design</span>
+        <span class="cluster-course">Методологии разработки ИИ</span>
+      </div>
+      <div class="cluster-note">Для тех, кто хочет строить AI-продукты и понимать архитектуру современных систем.</div>
+    </div>
+    <div class="cluster-card">
+      <div class="cluster-header">
+        <div class="cluster-icon">⚙️</div>
+        <div><div class="cluster-title">Инженерия и языки</div><div class="cluster-subtitle">Хардкорная разработка</div></div>
+      </div>
+      <div class="cluster-courses">
+        <span class="cluster-course">C++</span>
+        <span class="cluster-course">Java</span>
+        <span class="cluster-course">Вычисления на GPU</span>
+        <span class="cluster-course">Инструменты разработки (Data-driven)</span>
+      </div>
+      <div class="cluster-note">Для тех, кто уходит в низкоуровневую и высокопроизводительную разработку.</div>
+    </div>
+    <div class="cluster-card">
+      <div class="cluster-header">
+        <div class="cluster-icon">🗄️</div>
+        <div><div class="cluster-title">Backend и микросервисы</div><div class="cluster-subtitle">Инфраструктура AI-систем</div></div>
+      </div>
+      <div class="cluster-courses">
+        <span class="cluster-course">Проектирование микросервисов</span>
+        <span class="cluster-course">Python Backend</span>
+        <span class="cluster-course">Распределённые технологии</span>
+      </div>
+      <div class="cluster-note">Для тех, кто строит надёжную инфраструктуру вокруг ML-моделей.</div>
+    </div>
+    <div class="cluster-card">
+      <div class="cluster-header">
+        <div class="cluster-icon">📦</div>
+        <div><div class="cluster-title">Продукт и менеджмент</div><div class="cluster-subtitle">От идеи до метрик</div></div>
+      </div>
+      <div class="cluster-courses">
+        <span class="cluster-course">Продуктовые исследования</span>
+        <span class="cluster-course">Управление R&D командами</span>
+        <span class="cluster-course">Юнит-экономика</span>
+      </div>
+      <div class="cluster-note">Для будущих продакт-менеджеров и основателей AI-стартапов.</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="overlay" id="overlay" onclick="closeOverlay(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const modalData = {
+  hackathon: { title:'⚡ Хакатон «AI Product Hack»', desc:'Обязательный старт обучения. За 10 дней в команде с другими студентами, менторами и экспертами вы создадите рабочий MVP для реальной задачи от компании-партнёра.', secLabel:'Что вы получите', tags:['Командная работа','Реальный MVP','Задача от партнёра','Менторы и эксперты','Профессиональные связи'], roles:null, cls:'' },
+  pedagogy: { title:'🎓 Педагогическая практика', desc:'Личностная прокачка и усиление комьюнити через передачу профессионального опыта. Выберите одну из 5 ролей.', secLabel:'Роли на выбор', tags:['Бадди','Ментор','Эксперт','Образовательный архитектор','Автор курсов'], roles:null, cls:'' },
+  ml: { title:'Инженер машинного обучения', desc:'', secLabel:'Курсы трека', tags:['Математические основы ИИ','Основы машинного обучения','Основы глубокого обучения','Глубокое обучение на практике','Глубокие генеративные модели','Обучение с подкреплением','NLP','Компьютерное зрение','ML System Design','MLOps','GPU-вычисления','Инженерные практики в ML','Контейнеризация и оркестрация','AI-агенты','LLM-системы','Безопасность ИИ'], roles:['ML-инженер','MLOps-инженер','Инженер-исследователь'], cls:'t-ml' },
+  de: { title:'Инженер данных', desc:'', secLabel:'Курсы трека', tags:['Инженерия данных','Базы данных','Проектирование микросервисов','DevOps','Контейнеризация и оркестрация','Python Backend','Data-driven решения','Сбор и разметка данных','MLOps','Рекомендательные системы'], roles:['Data Engineer','Backend-инженер','DevOps-инженер'], cls:'t-de' },
+  da: { title:'Аналитик данных', desc:'', secLabel:'Курсы трека', tags:['Теория вероятностей','Математическая статистика','A/B-тестирование','Продуктовые исследования','Бизнес-анализ','Бизнес-аналитика для инженеров','Временные ряды','Информационный поиск','Сбор и разметка данных','Дополнительные разделы ML','Управление проектами в DS'], roles:['Data Analyst','Бизнес-аналитик'], cls:'t-da' },
+  pm: { title:'Продуктовый разработчик в сфере ИИ', desc:'', secLabel:'Курсы трека', tags:['Управление тех. продуктом','Юнит-экономика','Продуктовые исследования','Продуктовый дизайн AI','Разработка AI-решений','LLM-системы','Рекомендательные системы','Управление проектами DS','Менторство в DS','Управление исследованиями'], roles:['Продакт-менеджер','Аналитик','Основатель стартапа'], cls:'t-pm' }
+};
+
+function openModal(key) {
+  const d = modalData[key];
+  let html = `<h2>${d.title}</h2>`;
+  if (d.desc) html += `<p class="modal-desc">${d.desc}</p>`;
+  if (d.roles) {
+    html += `<div class="modal-sec">Роли</div><div class="modal-tags ${d.cls}">`;
+    d.roles.forEach(r => { html += `<span class="role-chip">${r}</span> `; });
+    html += `</div>`;
+  }
+  html += `<div class="modal-sec">${d.secLabel}</div><div class="modal-tags">`;
+  d.tags.forEach(t => { html += `<span class="modal-tag">${t}</span>`; });
+  html += `</div>`;
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('overlay').classList.add('open');
+}
+function closeOverlay(e) { if (e.target===document.getElementById('overlay')) closeModal(); }
+function closeModal() { document.getElementById('overlay').classList.remove('open'); }
+function toggle(header) {
+  const isOpen = header.classList.contains('open');
+  header.classList.toggle('open', !isOpen);
+  header.querySelector('.chevron').classList.toggle('open', !isOpen);
+  header.nextElementSibling.classList.toggle('open', !isOpen);
+}
+
+const FALL = [
+  ["AI Product Hack","Обязательный старт учёбы. За 10 дней в команде вы создадите рабочий MVP для реальной задачи от компании-партнёра.",true],
+  ["Алгоритмы и структуры данных","Ключевые алгоритмы и структуры данных: поиск, сортировка, графы. Подготовка к техническим собеседованиям."],
+  ["Математическая статистика","Проверка гипотез, доверительные интервалы, регрессионный анализ для работы с данными."],
+  ["А/В тестирование","Методология проведения экспериментов и статистический анализ результатов A/B-тестов."],
+  ["Введение в МО (Python) и Продвинутое МО (Python)","Двухчастный курс: базовые и продвинутые алгоритмы МО на Python с практическими проектами."],
+  ["Продвинутое МО (Python) и Глубокое обучение","Продвинутые методы МО и введение в нейросети. Глубокое обучение с практикой на PyTorch."],
+  ["Хранение больших данных и Введение в МО (Python)","Базы данных и хранилища для больших данных. Основы машинного обучения с нуля на Python."],
+  ["Технологии обработки естественного языка","Глубокое погружение в NLP: от токенизации до трансформеров. Классификация, NER, генерация текста."],
+  ["Автоматическое машинное обучение","AutoML: автоматизация выбора моделей, настройка гиперпараметров, нейросетевой поиск архитектур."],
+  ["Обработка и генерация изображений","Компьютерное зрение: обработка и генерация изображений с помощью современных нейросетевых архитектур."],
+  ["Проектирование и разработка рекомендательных систем","Архитектуры рекомендательных систем, коллаборативная фильтрация, нейросетевые подходы."],
+  ["Основы глубокого обучения","Фундаментальные архитектуры глубоких нейросетей. Оптимизация, регуляризация, CNN и RNN."],
+  ["Введение в большие языковые модели (LLM)","Устройство LLM: трансформеры, обучение, файнтюнинг, применение GPT-подобных моделей в продуктах."],
+  ["Проектирование систем машинного обучения (ML System Design)","Проектирование ML-систем промышленного масштаба: feature stores, мониторинг, деплой, масштабируемость."],
+  ["Проектирование микросервисов","Паттерны микросервисной архитектуры, API-дизайн, очереди сообщений, отказоустойчивость."],
+  ["Вычисления на графических процессорах (GPU)","Параллельные вычисления на GPU, CUDA-программирование, оптимизация ML-кода для ускорителей."],
+  ["Инструменты разработки data-driven решений","Инструментарий ML-инженера: версионирование данных и моделей, эксперименты, CI/CD для ML."],
+  ["Контейнеризация и оркестрация приложений","Docker, Kubernetes и облачные платформы для деплоя ML-сервисов. Лучшие практики DevOps в ML."],
+  ["Продуктовые исследования","UX-исследования, custdev, Jobs To Be Done. Методы изучения пользователей для AI-продуктов."],
+  ["Графические интерфейсы","Проектирование и разработка интерфейсов для AI-приложений. Основы UI/UX для инженеров и продакт-менеджеров."],
+  ["Создание интеллектуальных агентов","Архитектуры AI-агентов, инструменты и фреймворки для создания автономных систем на базе LLM."],
+  ["Прикладной анализ временных рядов","Методы анализа и прогнозирования временных рядов: ARIMA, Prophet, нейросетевые подходы."],
+  ["Процессы и методологии разработки решений на основе ИИ","Agile и product management в AI-командах. Жизненный цикл ML-продукта от идеи до эксплуатации."],
+  ["Инжиниринг управления данными","Data governance, качество данных, ETL-процессы и управление метаданными в организациях."],
+  ["Бизнес-аналитика для инженеров","Метрики и аналитика продукта, работа с данными для принятия бизнес-решений."],
+  ["Теория вероятностей","Фундаментальный курс теорвера: случайные величины, распределения, байесовский подход."],
+  ["Математические основы искусственного интеллекта","Линейная алгебра, оптимизация и матанализ — необходимая база для понимания алгоритмов ИИ."],
+  ["Языки программирования","Современные языки и парадигмы программирования, применяемые в разработке ML-систем."],
+  ["Основы машинного обучения","Классические алгоритмы МО: линейные модели, деревья решений, ансамбли. Теория и практика."],
+  ["Инженерные практики в ML и анализе данных","Лучшие практики ML-кода: тестирование, документирование, воспроизводимость экспериментов."],
+  ["Дополнительные разделы машинного обучения","Специализированные темы МО: мета-обучение, мало-выборочное обучение, методы аугментации."],
+  ["Базы данных","Реляционные и нереляционные СУБД, SQL, проектирование схем данных для ML-систем."],
+  ["Юнит-экономика","Метрики юнит-экономики для AI-продуктов: LTV, CAC, ROI. Финансовое моделирование."],
+  ["Управление научными исследованиями","Организация исследовательской работы, написание научных статей и управление R&D-проектами."],
+  ["Компьютерное зрение","Классические и нейросетевые подходы в CV: детекция, сегментация, классификация объектов."],
+  ["Управление данными","Стратегии управления данными: каталоги, политики доступа, качество и жизненный цикл данных."],
+  ["Практика применения машинного обучения","Прикладные проекты по МО: от постановки задачи до деплоя. Работа с реальными датасетами."],
+  ["Разработка веб-приложений (Python Backend)","Разработка веб-сервисов на Python: FastAPI, REST API, асинхронность, интеграция ML-моделей."],
+];
+const SPRING = [
+  ["Глубокое обучение на практике","Практический курс по deep learning: fine-tuning, продвинутые архитектуры, реальные проекты."],
+  ["Воркшоп по прикладному использованию языковых и генеративных моделей","Практический воркшоп по LLM и GenAI: промпт-инжиниринг, RAG, агенты, production-деплой."],
+  ["Глубокие генеративные модели (Deep Generative Models)","VAE, GAN, диффузионные модели, flow-based модели. Теория и практика генеративного AI."],
+  ["Дополнительные разделы математики и алгоритмов","Продвинутые математические методы для задач оптимизации, статистики и алгоритмического проектирования."],
+  ["DevOps практики и инструменты","CI/CD, мониторинг, облачные сервисы, IaC. Полный цикл DevOps для ML-команд."],
+  ["Технологии и практики MLOps","MLflow, Kubeflow, Airflow, мониторинг моделей. Полный MLOps-стек для промышленных ML-систем."],
+  ["Обработка изображений и Компьютерное зрение","Практические методы обработки изображений и CV: YOLO, SAM, современные архитектуры для детекции."],
+  ["Автоматическая обработка текстов и Обработка изображений","Мультимодальный курс: совместная обработка текста и изображений, CLIP, мультимодальные трансформеры."],
+  ["Продвинутое МО (Python) и Автоматическая обработка текстов","Продвинутые алгоритмы МО с акцентом на текстовые данные: векторизация, классификация текстов."],
+  ["Продвинутое МО (Python) и Обработка изображений","МО для задач обработки изображений: transfer learning, аугментации, few-shot CV."],
+  ["Автоматическая обработка текстов и Социальные сети","NLP-методы для анализа данных социальных сетей: тональность, тренды, граф-анализ."],
+  ["Продвинутое МО (Python) и Глубокое обучение (весна)","Продвинутые методы МО и глубокое обучение, акцент на практических задачах и проектах."],
+  ["Обучение с подкреплением","Q-learning, policy gradient, actor-critic, RLHF. Теория и практика обучения с подкреплением."],
+  ["Интеллектуальные агенты и большие языковые модели","Агентные архитектуры на базе LLM: ReAct, tool use, memory, мультиагентные системы."],
+  ["Разработка приложений разговорного искусственного интеллекта","Голосовые ассистенты и чат-боты: диалоговые системы, ASR, TTS, управление контекстом разговора."],
+  ["Распознавание и генерация речи","Современные подходы к ASR и TTS: Whisper, VITS, клонирование голоса, оценка качества."],
+  ["Технологии обработки естественного языка (весна)","Полный курс NLP: современные методы понимания и генерации текста, продвинутые трансформерные архитектуры."],
+  ["Компьютерное зрение (продвинутый уровень)","3D-CV, NeRF, диффузионные модели для CV, Foundation Models в компьютерном зрении."],
+  ["Технологии компьютерного зрения","Прикладные CV-технологии для промышленности: quality control, медицина, автономные системы."],
+  ["Информационный поиск","Поисковые системы и ранжирование: sparse/dense retrieval, RAG, оценка качества поиска."],
+  ["Сбор и разметка данных для машинного обучения","Методы сбора, разметки и контроля качества данных. Краудсорсинг и активное обучение."],
+  ["Безопасность ИИ","Adversarial attacks, защита моделей, безопасность LLM-систем. Регулирование и compliance в AI."],
+  ["Управление проектами в Data Science","Управление ML-проектами: оценка сроков, команды, стейкхолдеры, agile для data science."],
+  ["Продуктовый дизайн и прототипирование AI-решений","Быстрое прототипирование AI-продуктов: vibe coding, no-code AI, дизайн-мышление для ML-команд."],
+  ["Бизнес-анализ","Методы бизнес-анализа для AI-проектов: требования, модели процессов, ROI-анализ AI-инициатив."],
+  ["Практики менторства и развития в Data Science","Развитие карьеры в DS/ML: менторство, нетворкинг, публичные выступления и личный бренд."],
+  ["Разработка AI-агентов и построение агентских систем","Практическая разработка агентов: LangChain, AutoGen, инструменты, память, мультиагентные сценарии."],
+  ["Проектирование, эксплуатация и сервинг LLM-систем","Инфраструктура для LLM: квантизация, vLLM, тонкая настройка, мониторинг и оптимизация inference."],
+  ["Проектирование и разработка рекомендательных систем (продвинутый уровень)","Промышленные RecSys: двухэтапные системы, A/B-тестирование, оценка и деплой."],
+  ["Инженерия данных","Data engineering: Spark, Kafka, Airflow, построение надёжных data pipelines для ML-систем."],
+  ["Управление технологическим продуктом","Product management для технологических продуктов: roadmap, метрики, работа с командой разработки."],
+  ["Языки программирования для работы с данными","Python, SQL, R и другие языки для аналитики данных и построения ML-пайплайнов."],
+  ["Машинное обучение","Практический курс МО: реальные кейсы, feature engineering, интерпретируемость моделей."],
+  ["Задачи машинного обучения","Решение прикладных задач МО: соревнования, разбор кейсов, нестандартные постановки."],
+  ["Обработка естественного языка","Полный курс NLP: от базовых методов до BERT, GPT и современных подходов к генерации текста."],
+  ["Системы обработки и анализа больших массивов данных","Big Data: Hadoop, Spark, потоковая обработка, архитектуры для петабайтных хранилищ."],
+];
+
+const arrowSvg = `<svg viewBox="0 0 10 10" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5L5 6.5L8 3.5"/></svg>`;
+
+function buildCourseList(courses, containerId, countId) {
+  const container = document.getElementById(containerId);
+  document.getElementById(countId).textContent = courses.length + ' курсов на выбор';
+  courses.forEach(([name, desc, mandatory]) => {
+    const item = document.createElement('div');
+    item.className = 'ci';
+    const namePart = mandatory ? `<span class="must-badge">ОБЯЗАТЕЛЬНО</span>${name}` : name;
+    item.innerHTML = `<button class="ci-btn" onclick="toggleCi(this)"><span class="ci-name">${namePart}</span><span class="ci-arrow">${arrowSvg}</span></button><div class="ci-body"><div class="ci-desc">${desc}</div></div>`;
+    container.appendChild(item);
+  });
+}
+function toggleCi(btn) {
+  const item = btn.closest('.ci');
+  const wasOpen = item.classList.contains('open-i');
+  btn.closest('.col-fall-col, .col-spring-col').querySelectorAll('.ci.open-i').forEach(el => el.classList.remove('open-i'));
+  if (!wasOpen) item.classList.add('open-i');
+}
+
+buildCourseList(FALL, 'list-fall', 'cnt-fall');
+buildCourseList(SPRING, 'list-spring', 'cnt-spring');
+</script>
+</body>
+</html>
